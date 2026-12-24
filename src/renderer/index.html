@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>汐岛 · Tiko Island</title>
+  <link rel="stylesheet" href="./island.css">
+  <script src="./island.js" defer></script>
+</head>
+<body>
+  <div id="surface" aria-hidden="true"></div>
+  <canvas id="liquid" aria-hidden="true"></canvas>
+  <main id="shell" role="region" aria-label="汐岛">
+    <div id="content"></div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div id="tooltip" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+.pet-head h2{font-size:17px}
+.pet-back{font-size:12.5px;color:var(--soft);gap:4px;height:30px;padding:0 5px}
+.pet-back:hover{color:var(--accent)}
+.settings .pet-states,.settings .pet-styles{background:#040a1463;margin:9px 0 0}
+.settings .pet-states button,.settings .pet-styles button{font-size:12px}
+.settings .pet-states .chosen,.settings .pet-styles .chosen{color:#141922;background:#f6fbff}
+.pet-grid{display:grid;grid-template-columns:repeat(var(--poses),minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.pet-grid .pet-pick{border-radius:12px;height:78px;flex-direction:column;gap:5px;background:#0608106b;border:1px solid transparent}
+.pixel-pet{width:36px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.pet-pick .pixel-pet{width:calc(100% - 8px);height:44px}
+.pet-pick span{font-size:11px;color:var(--soft);white-space:nowrap}
+.pet-pick.chosen span{color:white;font-weight:600}
+.pet-pick:not(.chosen):not(:hover):not(:focus-visible) .pixel-pet{opacity:.70}
+.pet-grid .chosen,.pet-grid .pet-pick:hover,.pet-grid .pet-pick:focus-visible{background:#f4faff1a;border-color:#ebf7ffab}
+.pet-grid .pet-pick:hover{border-color:var(--accent)}
+.pet-stage{height:84px;display:flex;align-items:center;gap:14px;padding:0 15px;border-radius:17px;
+  background:linear-gradient(116deg,#0c132887,var(--plate));box-shadow:inset 0 0 0 1px var(--line)}
+.pet-stage>div{flex:1;min-width:0}
+.pet-stage b{font-size:14px}
+.pet-stage p{font-size:11.5px;color:var(--soft);margin-top:4px}
+.pet-stage .pixel-pet{width:80px;height:70px}
+.pet-stage>svg:last-child{color:var(--accent)}
+.pet-enable{height:28px;border-radius:13px;font-size:12px;background:var(--wash);color:var(--accent);padding:0 9px}
+.pet-help{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);height:42px;padding:0 4px}
+.pet-finish{border-radius:18px;color:#122534;background:var(--accent);height:26px;font-size:12px;padding:0 16px;font-weight:600}
