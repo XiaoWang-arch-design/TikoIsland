@@ -2,20 +2,22 @@
 
 汐岛是 Windows 11 上的一枚液态玻璃胶囊。它平时贴在屏幕上沿显示时间，播放音乐、开始专注或有 AI 助手等待确认时，直接在原处显示进度。单击展开卡片，切回工作窗口时自动收起。
 
-**[下载 v0.1.0 正式版 · Windows x64](https://github.com/XiaoWang-arch-design/TikoIsland/releases/download/v0.1.0/Tiko-Island-0.1.0-win-x64.exe)**　·　[发布说明](https://github.com/XiaoWang-arch-design/TikoIsland/releases/tag/v0.1.0)　·　[SHA-256 校验文件](https://github.com/XiaoWang-arch-design/TikoIsland/releases/download/v0.1.0/SHA256SUMS.txt)
+**[下载 v0.1.1 正式版 · Windows x64](https://github.com/XiaoWang-arch-design/TikoIsland/releases/download/v0.1.1/Tiko-Island-0.1.1-win-x64.exe)**　·　[发布说明](https://github.com/XiaoWang-arch-design/TikoIsland/releases/tag/v0.1.1)　·　[SHA-256 校验文件](https://github.com/XiaoWang-arch-design/TikoIsland/releases/download/v0.1.1/SHA256SUMS.txt)
 
-![汐岛 v0.1.0 的空闲胶囊、专注计时和外观设置](docs/preview.jpg)
+![汐岛 v0.1.1 的空闲胶囊、专注计时和低内存模式设置](docs/preview.jpg)
+
+> **v0.1.1 默认开启低内存模式**，减少待机时的内存占用，保留 Windows 背景模糊和随鼠标移动的高光。想恢复 WebGL 2 的折射和色散效果，可在「设置 → 交互」关闭「低内存模式」，从托盘完全退出汐岛后重新打开。
 
 ## 快速开始
 
-1. 从托盘退出正在运行的旧版本。下载 `Tiko-Island-0.1.0-win-x64.exe`，放到固定目录后双击运行。便携版首次启动会临时解包，无需安装 Node.js 或 Rust。
+1. 从托盘退出正在运行的旧版本。下载 `Tiko-Island-0.1.1-win-x64.exe`，放到固定目录后双击运行。便携版首次启动会临时解包，无需安装 Node.js 或 Rust。
 2. 单击胶囊展开，右键打开设置。点左下角的图钉可以让歌词或倒计时一直留在屏幕上。
 3. 在「设置 → 外观」调整材质、色调和显示器。在「设置 → 数据」按需打开联网歌词、AI 助手或剪贴板历史。三项初始均关闭。
 
 > 该版本的作者署名为 `tiko`，可执行文件尚未使用 Windows Authenticode 证书签名。可在下载目录中运行下面的命令，将结果和发布页的 SHA-256 比对。若安全软件提示风险，请暂停运行并保留告警信息。
 
 ```powershell
-Get-FileHash -LiteralPath '.\Tiko-Island-0.1.0-win-x64.exe' -Algorithm SHA256
+Get-FileHash -LiteralPath '.\Tiko-Island-0.1.1-win-x64.exe' -Algorithm SHA256
 ```
 
 ## 六张卡片
@@ -62,7 +64,7 @@ Get-FileHash -LiteralPath '.\Tiko-Island-0.1.0-win-x64.exe' -Algorithm SHA256
 
 ## 开发与许可
 
-汐岛使用 Electron 和 TypeScript 构建界面，由 Rust 对接 Windows 媒体、剪贴板和系统背景模糊。WebGL 2 绘制玻璃边缘的折射与高光，无需截取桌面。
+汐岛使用 Electron 和 TypeScript 构建界面，由 Rust 对接 Windows 媒体、剪贴板和系统背景模糊。低内存模式使用 Canvas 2D 绘制玻璃边缘和跟随鼠标的高光，静止时只保留胶囊大小的画布。频繁展开或切换卡片时，这种模式会多用一些 CPU。关闭低内存模式可恢复 WebGL 2 的折射和色散效果。两种模式均无需截取桌面。
 
 [本地构建](BUILD.md)　·　[架构与实现](docs/DESIGN.md)　·　[参考资料和第三方声明](docs/REFERENCES.md)　·　[MIT 许可](LICENSE)
 

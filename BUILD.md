@@ -23,17 +23,19 @@ npm run dist
 | `build/` | 主进程、预加载脚本、助手工作线程和渲染页 |
 | `native/target/release/tiko-surface.exe` | Windows 原生适配器 |
 | `release/win-unpacked/Tiko Island.exe` | 解包版入口，运行时需保留同目录的依赖文件 |
-| `release/Tiko-Island-0.1.0-win-x64.exe` | 单文件便携版 |
+| `release/Tiko-Island-0.1.1-win-x64.exe` | 单文件便携版 |
 | `release/SHA256SUMS.txt` | 当前构建生成的便携文件名和 SHA-256 |
 
 如需核对本地构建产物，可将以下命令的输出和同一次构建的校验文件比较。不同构建时间或工具链可能产生不同的哈希值。
 
 ```powershell
-Get-FileHash -LiteralPath '.\release\Tiko-Island-0.1.0-win-x64.exe' -Algorithm SHA256
+Get-FileHash -LiteralPath '.\release\Tiko-Island-0.1.1-win-x64.exe' -Algorithm SHA256
 Get-Content -LiteralPath '.\release\SHA256SUMS.txt'
 ```
 
 ## 开发与检查
+
+汐岛默认使用低内存模式，保留 Windows 系统模糊。可以从「设置 → 交互」关闭此选项并重启以恢复 WebGL 2。渲染模式在进程启动时选定，切换设置不会中断当前计时。下表的 `--software-rendering` 参数优先级更高，供排查系统合成和图形驱动问题时使用。
 
 | 命令 | 用途 |
 | --- | --- |
