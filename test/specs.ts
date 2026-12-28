@@ -1,5 +1,6 @@
 import "./assistant-specs"
 import "./lyric-specs"
+import "./render-specs"
 import {test} from "node:test"
 import assert from "node:assert/strict"
 import {join} from "node:path"
