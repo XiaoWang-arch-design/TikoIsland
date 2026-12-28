@@ -20,7 +20,12 @@ const softwareGlass=software||process.argv.includes("--no-native-glass")
 app.setName(product)
 app.setAppUserModelId("com.tiko.island")
 app.setPath("userData",join(app.getPath("appData"),"Tiko Island"))
-if(software){
+// Electron chooses the compositor before ready. Keep the live mode separate
+// from the preference for the next launch. The backdrop lives in Windows.
+const store=new Storage(app.getPath("userData"))
+const prefsAtLaunch=store.readPrefs()
+const renderMode=software?"basic":prefsAtLaunch.lowMemory?"light":"webgl"
+if(renderMode!=="webgl"){
   app.disableHardwareAcceleration()
   app.commandLine.appendSwitch("disable-webgl")
 }
@@ -30,7 +35,6 @@ const iconPath=join(root,"assets","island.ico")
 const documentFile=join(__dirname,"index.html")
 let w:BrowserWindow
 let tray:Tray|null=null
-let store:Storage
 let surface:Native
 let lyrics:LyricStore
 let s:State
@@ -292,6 +296,12 @@ function change(key:keyof Prefs,value:unknown){
   const previous=s.prefs
   const p=parsePrefs({...previous,[key]:value})
   if(previous[key]===p[key])return
+  if(key==="lowMemory"){
+    if(!store.savePrefs(p)){toast("无法保存渲染设置");return}
+    s.prefs=p
+    broadcast()
+    return
+  }
   if(key==="startup") {
     if(!app.isPackaged){toast("正式便携版可设置开机启动");return}
     try{
@@ -457,9 +467,8 @@ function attach(){
   ipcMain.on("tide:command",(e,cmd)=>{if(authorized(e))void handle(cmd).catch(()=>toast("操作未完成，请稍后重试"))})
 }
 function begin(){
-  store=new Storage(app.getPath("userData"))
-  const prefs=store.readPrefs()
-  s={version:app.getVersion(),prefs,song:null,focus:preset(prefs.minutes),pausedAt:0,agents:[],
+  const prefs=prefsAtLaunch
+  s={version:app.getVersion(),renderMode,prefs,song:null,focus:preset(prefs.minutes),pausedAt:0,agents:[],
      native:false,glass:false,solid:false,reduce:false,mediaError:false,library:false,clips:0,screens:[],metrics:metrics()}
   if(prefs.keepClips){
     const raw=store.readClips()
@@ -477,7 +486,7 @@ function begin(){
     backgroundColor:"#00000000",autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,
       imageAnimationPolicy:s.reduce||prefs.reduce?"noAnimation":"animate",
-      sandbox:true,webgl:!software,webSecurity:true,spellcheck:false,devTools:!app.isPackaged,
+      sandbox:true,webgl:renderMode==="webgl",webSecurity:true,spellcheck:false,devTools:!app.isPackaged,
       navigateOnDragDrop:false,backgroundThrottling:true,webviewTag:false,partition:"tiko-session"}})
   Menu.setApplicationMenu(null)
   w.setAlwaysOnTop(true,"floating")
