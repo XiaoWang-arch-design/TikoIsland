@@ -62,6 +62,7 @@ export interface Prefs {
   monitor:string
   margin:number
   compact:boolean
+  lowMemory:boolean
   reduce:boolean
   hover:boolean
   fullscreen:boolean
@@ -80,7 +81,7 @@ export const defaults:Prefs = {
   pet:defaultPet,autoHide:false,
   contour:"pill",idle:"clock",indicator:"pixel",agentView:"split",rotation:5,signature:"一切顺利",agentTitles:false,
   mode:"glass",align:"middle",density:1,accent:0,monitor:"primary",margin:12,compact:false,
-  reduce:false,hover:false,fullscreen:true,privacy:false,music:true,lyricMode:"off",lyricPill:false,
+  lowMemory:true,reduce:false,hover:false,fullscreen:true,privacy:false,music:true,lyricMode:"off",lyricPill:false,
   agents:false,clipboard:false,keepClips:false,notify:true,startup:false,minutes:25
 }
 export function clamp(value:number, min:number, max:number) {
@@ -185,8 +186,10 @@ export interface Line { ms:number; value:string }
 export interface Lyrics { provider?:LyricProvider; cached?:boolean; lines:Line[]; source:"file"|"library"|"online"|"none"|"loading"|"missing"|"error"|"incomplete"; shift:number }
 export const noLyrics = ():Lyrics=>({lines:[],source:"none",shift:0})
 export interface ScreenInfo { id:string; label:string }
+export type RenderMode="light"|"webgl"|"basic"
 export interface State {
   version:string
+  renderMode:RenderMode
   prefs:Prefs
   song:Song|null
   pausedAt:number
