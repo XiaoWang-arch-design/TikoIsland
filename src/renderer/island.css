@@ -41,6 +41,7 @@ header,header>div,.right-actions{display:flex;align-items:center;gap:8px}
 header{justify-content:space-between;min-height:30px}
 #surface,#liquid,#shell{position:absolute;left:0;top:0}
 #surface,#shell{will-change:width,height,transform;overflow:hidden}
+body.light-rendering #surface,body.light-rendering #shell{will-change:auto}
 #surface{pointer-events:none;isolation:isolate;
   background:
     radial-gradient(ellipse 72% 90% at 1% -20%,color-mix(in srgb,var(--art-tone) 25%,transparent),transparent 88%),
@@ -61,7 +62,7 @@ body[data-mode="mist"] #surface{--inkwash:rgba(29,43,61,min(1,var(--alpha) + .08
 body[data-opaque="true"] #surface,body[data-mode="black"] #surface{background:#0b0e13;box-shadow:inset 0 0 0 1px #fafcff36}
 body[data-opaque="true"] #surface::before,body[data-mode="black"] #surface::before{display:none}
 body.css-light #surface{box-shadow:inset 0 1px 1px #efffff99,inset 0 0 0 1px #cbe4ff50,inset 0 0 9px #9edbff2b}
-#liquid{width:100vw;height:100vh;pointer-events:none}
+#liquid{pointer-events:none}
 #shell{contain:layout paint}
 #content{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:100%;display:flex;flex-direction:column}
 #message,#tooltip{

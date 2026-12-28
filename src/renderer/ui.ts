@@ -283,7 +283,11 @@ function settings(u:Ui){
       toggle("agents","AI 助手状态",p.agents,"读取本机助手日志",p.privacy)+
       toggle("agentTitles","Codex 会话名",p.agentTitles,"可能包含私人信息",!p.agents||p.privacy)
   }else if(u.settings===1){
-    controls=toggle("reduce","减少动态",p.reduce)+toggle("hover","悬停展开",p.hover)+toggle("compact","紧凑胶囊",p.compact)+
+    const pending=p.lowMemory!==(s.renderMode==="light")
+    const rendering=s.renderMode==="basic"?"兼容启动参数已生效":pending?
+      (p.lowMemory?"重启汐岛后启用":"重启汐岛后恢复 WebGL"):"保留系统模糊，切换后需重启汐岛"
+    controls=toggle("lowMemory","低内存模式",p.lowMemory,rendering,s.renderMode==="basic")+
+    toggle("reduce","减少动态",p.reduce)+toggle("hover","悬停展开",p.hover)+toggle("compact","紧凑胶囊",p.compact)+
     toggle("fullscreen","全屏自动避让",p.fullscreen)+toggle("notify","专注完成提醒",p.notify)+
     toggle("lyricPill","胶囊显示歌词",p.lyricPill)+toggle("startup","开机启动",p.startup,"仅对本机当前用户生效")+
     `<div class="setting-row"><span>原生服务</span>${textButton("retry-native",s.native?"重新连接":"重试","flat")}</div>`

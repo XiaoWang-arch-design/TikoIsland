@@ -1,4 +1,5 @@
-import type { Geometry } from "../shared/model"
+import type { Geometry,RenderMode } from "../shared/model"
+import {paintRim,rimBounds} from "./rim"
 
 // A procedural curved rim over Windows' host backdrop. This shader consumes
 // only the window geometry, UI colour, pointer and a small synthetic light field.
@@ -57,6 +58,7 @@ void main() {
 
 export class Glass {
   private gl?:WebGL2RenderingContext
+  private ctx?:CanvasRenderingContext2D
   private program?:WebGLProgram
   private uniforms=new Map<string,WebGLUniformLocation|null>()
   private size?:Geometry
@@ -67,15 +69,36 @@ export class Glass {
   private animation=0
   private last=0
   private allowed=true
-  private ratio=1
-  constructor(private canvas:HTMLCanvasElement){
-    canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();this.gl=undefined;this.fallback()})
-    canvas.addEventListener("webglcontextrestored",()=>{this.prepare();this.paint()})
-    this.prepare()
-    window.addEventListener("resize",()=>{this.resize();this.paint()})
+  private moving=false
+  private initialized=false
+  constructor(private canvas:HTMLCanvasElement,private mode:RenderMode){
+    if(mode==="basic"){this.fallback();return}
+    if(mode==="webgl"){
+      canvas.addEventListener("webglcontextlost",e=>{
+        e.preventDefault()
+        this.gl=undefined
+        this.program=undefined
+        this.uniforms.clear()
+        this.fallback()
+      })
+      canvas.addEventListener("webglcontextrestored",()=>{this.initialized=false;this.paint()})
+    }else{
+      canvas.addEventListener("contextrestored",()=>this.paint())
+    }
   }
-  private fallback(){document.body.classList.add("css-light");this.canvas.hidden=true}
+  private fallback(){
+    document.body.classList.add("css-light")
+    this.canvas.hidden=true
+    cancelAnimationFrame(this.animation)
+    this.animation=0
+  }
   private prepare(){
+    this.initialized=true
+    if(this.mode==="light"){
+      this.ctx=this.canvas.getContext("2d",{alpha:true})??undefined
+      if(!this.ctx)this.fallback()
+      return
+    }
     const g=this.canvas.getContext("webgl2",{alpha:true,premultipliedAlpha:true,antialias:false,
       depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:"low-power"})
     if(!g){this.fallback();return}
@@ -94,18 +117,8 @@ export class Glass {
       for(const key of ["box","radius","strength","pigment","ray","viewport"])this.uniforms.set(key,g.getUniformLocation(program,key))
       this.gl=g
       this.program=program
-      this.resize()
       document.body.classList.remove("css-light")
-      this.canvas.hidden=false
     }catch(e){console.warn("Glass fallback",e);this.fallback()}
-  }
-  private resize(){
-    const g=this.gl
-    if(!g)return
-    this.ratio=Math.min(window.devicePixelRatio||1,2.5)
-    this.canvas.width=Math.ceil(innerWidth*this.ratio)
-    this.canvas.height=Math.ceil(innerHeight*this.ratio)
-    g.viewport(0,0,this.canvas.width,this.canvas.height)
   }
   material(accent:string,strength:number,allowed:boolean){
     this.rgb=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16)/255)
@@ -114,14 +127,15 @@ export class Glass {
     if(!this.allowed){this.pointer=this.target=[0,0,0];cancelAnimationFrame(this.animation);this.animation=0}
     this.paint()
   }
-  box(g:Geometry){this.size=g;this.paint()}
+  box(g:Geometry,moving=false){this.size=g;this.moving=moving;this.paint()}
   follow(x:number,y:number,on:boolean){
-    if(!this.allowed||!this.gl)return
+    if(!this.allowed||(!this.gl&&!this.ctx))return
     if(!this.pointer[2]) this.pointer=[x,y,0]
     this.target=[x,y,on?1:0]
     if(!this.animation){this.last=performance.now();this.animation=requestAnimationFrame(this.step)}
   }
   private step=(now:number)=>{
+    if(this.ctx&&now-this.last<15){this.animation=requestAnimationFrame(this.step);return}
     const mix=1-Math.exp(-Math.max(1,now-this.last)/64)
     this.last=now
     this.pointer=this.target.map((v,i)=>this.pointer[i]+(v-this.pointer[i])*mix)
@@ -131,23 +145,51 @@ export class Glass {
     this.animation=done?0:requestAnimationFrame(this.step)
   }
   private paint(){
-    const gl=this.gl,f=this.size
-    if(!f||!gl||!this.program)return
-    if(this.ratio!==Math.min(devicePixelRatio||1,2.5))this.resize()
+    const f=this.size,c=this.canvas
+    if(!f||this.mode==="basic")return
+    if(!this.power){
+      c.hidden=true
+      if(this.ctx){
+        if(c.width!==1)c.width=1
+        if(c.height!==1)c.height=1
+      }
+      return
+    }
+    if(!this.initialized)this.prepare()
+    if(!this.gl&&!this.ctx)return
+    const d=Math.min(devicePixelRatio||1,2.5)
+    // Resizing a WebGL drawing buffer on every transition can queue many
+    // full-sized textures in the driver. Use one buffer and scissor instead.
+    const area=rimBounds(f,d,innerWidth,innerHeight,this.moving||!!this.gl)
+    const x=area.x/d,y=area.y/d
+    if(c.width!==area.width)c.width=area.width
+    if(c.height!==area.height)c.height=area.height
+    c.style.left=x+"px"
+    c.style.top=y+"px"
+    c.style.width=area.width/d+"px"
+    c.style.height=area.height/d+"px"
+    if(c.hidden)c.hidden=false
+    const local={...f,x:f.x-x,y:f.y-y}
+    const [px,py,light]=this.pointer
+    if(this.ctx){
+      paintRim(this.ctx,local,d,this.rgb,this.power,px-x,py-y,light)
+      return
+    }
+    const gl=this.gl
+    if(!gl||!this.program)return
+    gl.viewport(0,0,c.width,c.height)
     const u=(s:string)=>this.uniforms.get(s)!
     gl.disable(gl.SCISSOR_TEST)
     gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    if(!this.power)return
-    const d=this.ratio
     gl.enable(gl.SCISSOR_TEST)
-    gl.scissor(Math.floor(f.x*d)-1,Math.floor(this.canvas.height-(f.y+f.h)*d)-1,
+    gl.scissor(Math.floor(local.x*d)-1,Math.floor(c.height-(local.y+f.h)*d)-1,
       Math.ceil(f.w*d)+3,Math.ceil(f.h*d)+3)
-    gl.uniform4f(u("box"),f.x,f.y,f.w,f.h)
+    gl.uniform4f(u("box"),local.x,local.y,f.w,f.h)
     gl.uniform1f(u("radius"),f.r)
     gl.uniform1f(u("strength"),this.power)
     gl.uniform3fv(u("pigment"),this.rgb)
-    gl.uniform3fv(u("ray"),this.pointer)
+    gl.uniform3f(u("ray"),px-x,py-y,light)
     gl.uniform2f(u("viewport"),this.canvas.height,d)
     gl.drawArrays(gl.TRIANGLES,0,3)
   }

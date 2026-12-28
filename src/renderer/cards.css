@@ -144,6 +144,7 @@ header.agents-head{height:48px}
 .preference{text-align:left}
 .preference>span:first-child{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .preference small{font-size:11px}
+.interaction .preference,.interaction .setting-row{height:32px}
 .preference:hover:not(:disabled){color:white}
 .preference .switch{height:20px;width:35px;border-radius:13px;background:#f3f7ff32;position:relative;display:block;flex:none}
 .switch::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:white;left:3px;top:3px;box-shadow:0 0 4px #09112833;transition:transform .22s}

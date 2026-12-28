@@ -10,7 +10,7 @@ import {filters} from "./assistants"
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const shell=$("shell"),content=$("content"),surface=$("surface"),bubble=$("message"),tip=$("tooltip")
-const glass=new Glass($<HTMLCanvasElement>("liquid"))
+let glass:Glass
 const send=(command:Command)=>window.tiko.send(command)
 const action=(cmd:Extract<Command,{kind:"window"}>["action"])=>send({kind:"window",action:cmd})
 const preference=(key:keyof Prefs,value:unknown)=>send({kind:"pref",key,value})
@@ -114,16 +114,16 @@ function background(){
   document.body.classList.toggle("reduced",reduced())
   glass.material(accent,dark?0:materials[p.mode].rim,!reduced())
 }
-function apply(g:Geometry) {
+function apply(g:Geometry,moving=false) {
   lastGeometry=g
-  const transform=`translate3d(${g.x.toFixed(2)}px,${g.y.toFixed(2)}px,0)`
+  const transform=`translate(${g.x.toFixed(2)}px,${g.y.toFixed(2)}px)`
   for(const el of [surface,shell]){
     el.style.transform=transform
     el.style.width=g.w.toFixed(2)+"px"
     el.style.height=g.h.toFixed(2)+"px"
     el.style.borderRadius=g.r.toFixed(2)+"px"
   }
-  glass.box(g)
+  glass.box(g,moving)
   const a=[g.x,g.y,g.w,g.h,g.r].map(Math.round).join()
   if(shapeKey!==a){shapeKey=a;window.tiko.bounds(g)}
 }
@@ -147,14 +147,24 @@ function resize(animate:boolean,swap=false){
   }
   const duration=swap?225:open?340:255
   const start=performance.now()
+  const frameMs=1000/60
+  let nextFrame=start
   content.style.pointerEvents="none"
   content.style.opacity="0"
   function frame(now:number) {
+    // On high-refresh displays, avoid asking the software compositor to
+    // repaint the entire window more than 60 times a second.
+    if(u.state.renderMode==="light"&&now<start+duration){
+      if(now+.5<nextFrame){animation=requestAnimationFrame(frame);return}
+      nextFrame=start+(Math.floor((now+.5-start)/frameMs)+1)*frameMs
+    }
     const t=clamp((now-start)/duration,0,1)
     const ease=1-Math.pow(1-t,3)*Math.cos(t*2.75)
     const blend=(a:number,b:number)=>a+(b-a)*ease
     const height=blend(from!.h,h)
-    apply({x:blend(from!.x,x),y:target.y,w:blend(from!.w,w),h:height,r:Math.min(height/2,blend(from!.r,target.r))})
+    if(!same&&t<1){
+      apply({x:blend(from!.x,x),y:target.y,w:blend(from!.w,w),h:height,r:Math.min(height/2,blend(from!.r,target.r))},true)
+    }
     const reveal=clamp((t-(swap?.04:.22))*2.3,0,1)
     content.style.top=(open?8*(1-reveal):(height-h)/2)+"px"
     content.style.opacity=String(1-(1-reveal)**2)
@@ -359,6 +369,8 @@ function setArt(url:string){
 function receive(n:Notice){
   if(n.type==="state"){
     if(!u) {
+      document.body.classList.toggle("light-rendering",n.value.renderMode==="light")
+      glass=new Glass($<HTMLCanvasElement>("liquid"),n.value.renderMode)
       u={state:n.value,page:null,week:0,pinned:false,settings:0,agentSources:false,reduced:false,expandedLyrics:false,
         lyrics:noLyrics(),art:"",search:"",clips:[],confirm:false,now:Date.now()}
       redraw()
